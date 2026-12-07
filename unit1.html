@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>單元一：看圖對照與隨堂檢核｜地球保衛隊</title>
+  <style>
+    :root {
+      --sky-blue: #e3f5ff;
+      --mint-green: #dcf8ea;
+      --primary-blue: #227c9d;
+      --primary-green: #2a9d8f;
+      --accent-amber: #f4a261;
+      --card-bg: #ffffff;
+      --text-dark: #1d3557;
+      --text-muted: #526d82;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--sky-blue) 0%, var(--mint-green) 100%);
+      color: var(--text-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      background: var(--card-bg);
+      border-radius: 28px;
+      box-shadow: 0 12px 32px rgba(34, 124, 157, 0.14);
+      padding: 28px 24px;
+      border: 4px solid #ffffff;
+    }
+
+    .header-area {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .unit-tag {
+      display: inline-block;
+      background: #e0fbfc;
+      color: var(--primary-blue);
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 4px 0 8px;
+      font-size: 1.85rem;
+      color: var(--primary-blue);
+    }
+
+    .step-indicator {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .step-pill {
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: #edf2f7;
+      color: var(--text-muted);
+      transition: all 0.3s ease;
+    }
+
+    .step-pill.active {
+      background: var(--primary-blue);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(34, 124, 157, 0.25);
+    }
+
+    .step-pill.done {
+      background: #d8f3dc;
+      color: #1b4332;
+    }
+
+    .section-desc {
+      text-align: center;
+      background: #f4fbff;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 1.1rem;
+      line-height: 1.6;
+      color: var(--text-dark);
+      margin-bottom: 22px;
+      border: 2px solid #cbe8f6;
+    }
+
+    /* 階段 C：看圖對照卡片網格 */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 580px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .observe-card {
+      background: #ffffff;
+      border: 3px solid #d0e8f2;
+      border-radius: 22px;
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .observe-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary-blue);
+    }
+
+    .observe-card.checked {
+      border-color: var(--primary-green);
+      background: #f6fffb;
+    }
+
+    .check-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--primary-green);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .observe-card.checked .check-badge {
+      display: inline-block;
+    }
+
+    .card-emoji {
+      font-size: 4.2rem;
+      line-height: 1;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin: 0 0 6px;
+    }
+
+    .card-hint {
+      font-size: 0.95rem;
+      color: var(--primary-blue);
+      font-weight: 700;
+    }
+
+    .card-detail {
+      display: none;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 2px dashed #b7e4c7;
+      text-align: left;
+      font-size: 1.02rem;
+      line-height: 1.55;
+    }
+
+    .observe-card.checked .card-detail {
+      display: block;
+    }
+
+    .observe-card.checked .card-hint {
+      display: none;
+    }
+
+    .tag-category {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-weight: 800;
+      color: #ffffff;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .bg-recycle { background: #2b8cbe; }
+    .bg-general { background: #6c757d; }
+    .bg-food { background: #e07a5f; }
+
+    .primary-btn {
+      display: block;
+      width: 100%;
+      max-width: 360px;
+      margin: 0 auto;
+      padding: 15px 24px;
+      border: none;
+      border-radius: 999px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--primary-green);
+      box-shadow: 0 6px 0 #1e7368;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .primary-btn:disabled {
+      background: #b0c4ce;
+      box-shadow: 0 6px 0 #8fa6b2;
+      cursor: not-allowed;
+    }
+
+    .primary-btn:not(:disabled):active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #1e7368;
+    }
+
+    /* 階段 D：觀念隨堂檢核 */
+    #stage-quiz {
+      display: none;
+      text-align: center;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 14px;
+      background: #edf2f7;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #48cae4, #2a9d8f);
+      transition: width 0.35s ease;
+    }
+
+    .quiz-card {
+      background: #f8fcff;
+      border: 3px solid #bce0fd;
+      border-radius: 24px;
+      padding: 24px 18px;
+      margin-bottom: 20px;
+    }
+
+    .quiz-emoji {
+      font-size: 4.8rem;
+      line-height: 1;
+      height: 86px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .quiz-item-name {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin: 0 0 8px;
+    }
+
+    .quiz-item-desc {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 540px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .opt-btn {
+      border: 3px solid transparent;
+      border-radius: 18px;
+      padding: 16px 10px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s ease, box-shadow 0.2s ease;
+    }
+
+    .opt-btn span.icon {
+      font-size: 2rem;
+    }
+
+    .opt-btn.wrong-highlight {
+      border-color: #e63946;
+      box-shadow: 0 0 0 4px rgba(230, 57, 70, 0.3);
+      opacity: 0.75;
+    }
+
+    .opt-btn.correct-highlight {
+      border-color: #1b4332;
+      box-shadow: 0 0 0 4px rgba(42, 157, 143, 0.35);
+    }
+
+    /* 企畫書規範：答對彈出講述重點摘要框；答錯顯示簡短分類原則說明 */
+    .feedback-panel {
+      display: none;
+      border-radius: 18px;
+      padding: 18px 20px;
+      text-align: left;
+      font-size: 1.1rem;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .feedback-panel.correct {
+      display: block;
+      background: #d8f3dc;
+      border: 2px solid #2a9d8f;
+      color: #1b4332;
+    }
+
+    .feedback-panel.wrong {
+      display: block;
+      background: #fff1f2;
+      border: 2px solid #e63946;
+      color: #881337;
+    }
+
+    .summary-title {
+      font-weight: 800;
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* 結算畫面 */
+    #stage-complete {
+      display: none;
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .medal-icon {
+      font-size: 5rem;
+      margin-bottom: 10px;
+    }
+
+    .complete-title {
+      font-size: 1.9rem;
+      color: var(--primary-green);
+      margin: 0 0 12px;
+    }
+
+    .complete-desc {
+      font-size: 1.15rem;
+      line-height: 1.65;
+      margin-bottom: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header-area">
+      <div class="unit-tag">🌍 地球保衛隊｜單元一互動任務</div>
+      <h1>垃圾從哪來？看圖對照與隨堂檢核</h1>
+      <div class="step-indicator">
+        <div class="step-pill active" id="pill-c">步驟 1：看圖對照重點</div>
+        <div class="step-pill" id="pill-d">步驟 2：觀念隨堂檢核</div>
+      </div>
+    </div>
+
+    <!-- 階段 C：學習活動（看圖對照講解重點） -->
+    <div id="stage-observe">
+      <div class="section-desc">
+        <strong>🔍 隨堂觀察時間：</strong>請依序點開下面 <strong>4 張物品圖卡</strong>，對照剛才學到的三大分類說明，核對每樣物品的材質與處理方式！
+      </div>
+
+      <div class="cards-grid">
+        <div class="observe-card" onclick="toggleCard(this, 0)">
+          <span class="check-badge">✅ 已觀察</span>
+          <div class="card-emoji">
+            <svg width="72" height="72" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="寶特瓶">
+              <rect x="25" y="4" width="14" height="7" rx="2" fill="#227c9d"/>
+              <path d="M26 11H38L42 19H22L26 11Z" fill="#a8dadc" stroke="#227c9d" stroke-width="2.5" stroke-linejoin="round"/>
+              <rect x="20" y="19" width="24" height="39" rx="6" fill="#e0fbfc" stroke="#227c9d" stroke-width="2.5"/>
+              <rect x="21.5" y="31" width="21" height="12" fill="#48cae4" opacity="0.65"/>
+              <line x1="25" y1="23" x2="25" y2="53" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3 class="card-title">寶特瓶</h3>
+          <div class="card-hint">👆 點擊展開對照重點</div>
+          <div class="card-detail">
+            <span class="tag-category bg-recycle">♻️ 資源回收</span><br />
+            <strong>材質：</strong>PET 塑膠材質。<br />
+            <strong>處理方式：</strong>把飲料倒乾淨、簡單沖洗並壓扁後，放進資源回收桶，可以再製成新物品。
+          </div>
+        </div>
+
+        <div class="observe-card" onclick="toggleCard(this, 1)">
+          <span class="check-badge">✅ 已觀察</span>
+          <div class="card-emoji">🍱</div>
+          <h3 class="card-title">油膩紙便當盒</h3>
+          <div class="card-hint">👆 點擊展開對照重點</div>
+          <div class="card-detail">
+            <span class="tag-category bg-general">🗑️ 一般垃圾</span><br />
+            <strong>材質：</strong>沾滿食物油漬的紙餐盒。<br />
+            <strong>處理方式：</strong>先將剩飯菜倒進廚餘桶；如果餐盒沾滿洗不掉的油漬，會污染其他紙類，需丟進一般垃圾。
+          </div>
+        </div>
+
+        <div class="observe-card" onclick="toggleCard(this, 2)">
+          <span class="check-badge">✅ 已觀察</span>
+          <div class="card-emoji">🥡</div>
+          <h3 class="card-title">鋁箔塑膠零食袋</h3>
+          <div class="card-hint">👆 點擊展開對照重點</div>
+          <div class="card-detail">
+            <span class="tag-category bg-general">🗑️ 一般垃圾</span><br />
+            <strong>材質：</strong>塑膠與鋁箔複合包裝袋。<br />
+            <strong>處理方式：</strong>內層常有調味粉與油漬，且多層材質難以分離再生，屬於一般垃圾。
+          </div>
+        </div>
+
+        <div class="observe-card" onclick="toggleCard(this, 3)">
+          <span class="check-badge">✅ 已觀察</span>
+          <div class="card-emoji">🍌</div>
+          <h3 class="card-title">吃剩的果皮</h3>
+          <div class="card-hint">👆 點擊展開對照重點</div>
+          <div class="card-detail">
+            <span class="tag-category bg-food">🍌 廚餘</span><br />
+            <strong>材質：</strong>天然植物食物殘渣。<br />
+            <strong>處理方式：</strong>瀝乾水分後丟進廚餘桶，可以回收做成堆肥或養豬，不要混進一般垃圾發臭喔！
+          </div>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="to-quiz-btn" disabled onclick="startQuiz()">
+        請先點開全部 4 張圖卡（0/4）
+      </button>
+    </div>
+
+    <!-- 階段 D：學習評量（觀念隨堂檢核） -->
+    <div id="stage-quiz">
+      <div id="quiz-counter" style="font-weight: 800; color: var(--text-muted);">第 1 題 / 共 5 題</div>
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="quiz-card">
+        <div class="quiz-emoji" id="q-emoji"></div>
+        <h2 class="quiz-item-name" id="q-name">題目名稱</h2>
+        <p class="quiz-item-desc" id="q-desc">題目說明</p>
+      </div>
+
+      <div class="options-grid">
+        <button class="opt-btn bg-general" id="btn-general" onclick="submitAnswer('general')">
+          <span class="icon">🗑️</span>
+          <span>一般垃圾</span>
+        </button>
+        <button class="opt-btn bg-recycle" id="btn-recycle" onclick="submitAnswer('recycle')">
+          <span class="icon">♻️</span>
+          <span>資源回收</span>
+        </button>
+        <button class="opt-btn bg-food" id="btn-food" onclick="submitAnswer('food')">
+          <span class="icon">🍌</span>
+          <span>廚餘</span>
+        </button>
+      </div>
+
+      <div class="feedback-panel" id="feedback-panel"></div>
+
+      <button class="primary-btn" id="next-q-btn" style="display: none;" onclick="nextQuestion()">
+        下一題 ➡️
+      </button>
+    </div>
+
+    <!-- 結算畫面 -->
+    <div id="stage-complete">
+      <div class="medal-icon">🏅</div>
+      <h2 class="complete-title">觀念隨堂檢核全數通過！</h2>
+      <p class="complete-desc">
+        你已經清楚掌握<strong>「一般垃圾、資源回收、廚餘」</strong>的分類原則了！<br />
+        請關閉此分頁回到《地球保衛隊》課程網站，準備前往<strong>單元二：回收特務行動</strong>吧！
+      </p>
+      <button class="primary-btn" onclick="resetAll()">再練習一次 🔄</button>
+    </div>
+  </div>
+
+  <script>
+    // 專用寶特瓶 SVG 圖示
+    const petBottleSVG = `
+      <svg width="80" height="80" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="寶特瓶">
+        <rect x="25" y="4" width="14" height="7" rx="2" fill="#227c9d"/>
+        <path d="M26 11H38L42 19H22L26 11Z" fill="#a8dadc" stroke="#227c9d" stroke-width="2.5" stroke-linejoin="round"/>
+        <rect x="20" y="19" width="24" height="39" rx="6" fill="#e0fbfc" stroke="#227c9d" stroke-width="2.5"/>
+        <rect x="21.5" y="31" width="21" height="12" fill="#48cae4" opacity="0.65"/>
+        <line x1="25" y1="23" x2="25" y2="53" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    // 階段 C 狀態追蹤
+    const viewedCards = [false, false, false, false];
+
+    function toggleCard(el, index) {
+      el.classList.add("checked");
+      viewedCards[index] = true;
+      const count = viewedCards.filter(Boolean).length;
+      const btn = document.getElementById("to-quiz-btn");
+      if (count < 4) {
+        btn.textContent = `請先點開全部 4 張圖卡（${count}/4）`;
+      } else {
+        btn.disabled = false;
+        btn.textContent = "觀察完成！進入「觀念隨堂檢核」➡️";
+      }
+    }
+
+    function startQuiz() {
+      document.getElementById("stage-observe").style.display = "none";
+      document.getElementById("stage-quiz").style.display = "block";
+      document.getElementById("pill-c").classList.remove("active");
+      document.getElementById("pill-c").classList.add("done");
+      document.getElementById("pill-c").textContent = "✓ 步驟 1：看圖對照重點";
+      document.getElementById("pill-d").classList.add("active");
+      renderQuestion();
+    }
+
+    // 階段 D 題庫（完全對應單元一重點與企畫書回饋規範）
+    const quizData = [
+      {
+        visual: "🍱",
+        name: "沾滿炸雞油漬的紙便當盒",
+        desc: "吃完便當後，紙盒底部吸滿洗不掉的油漬。",
+        answer: "general",
+        summaryTitle: "✅ 答對了！重點摘要：油膩髒污算一般垃圾",
+        summaryText: "沾滿油漬、無法清洗乾淨的紙餐盒會污染其他乾淨紙類，讓回收廠無法處理，因此要丟進「一般垃圾」喔！",
+        wrongPrinciple: "❌ 再想想看！分類原則提醒：有油漬、洗不乾淨的紙盒不能資源回收，也不是食物殘渣，請重新選擇！"
+      },
+      {
+        visual: petBottleSVG,
+        name: "喝完並沖乾淨的寶特瓶",
+        desc: "已經把飲料喝完、用水沖乾淨並壓扁。",
+        answer: "recycle",
+        summaryTitle: "✅ 答對了！重點摘要：乾淨塑膠容器可再生",
+        summaryText: "經過清洗與壓扁的寶特瓶是標準的「資源回收」物，能減少垃圾體積並重新製作成新物品！",
+        wrongPrinciple: "❌ 分錯囉！分類原則提醒：寶特瓶不是食物（非廚餘），而且洗乾淨後可以回收再利用，請重新作答！"
+      },
+      {
+        visual: "🍌",
+        name: "點心時間吃剩的香蕉皮",
+        desc: "剛剝下來的果皮，沒有混入塑膠袋或竹籤。",
+        answer: "food",
+        summaryTitle: "✅ 答對了！重點摘要：天然食物殘渣歸廚餘",
+        summaryText: "果皮、菜葉與吃剩的飯菜都屬於「廚餘」，分開回收可以製成堆肥或飼料，混進一般垃圾反而會發臭產生污水！",
+        wrongPrinciple: "❌ 再試一次！分類原則提醒：果皮是天然食物殘渣，可以回收再利用當廚餘，不要丟進一般垃圾或資源回收喔！"
+      },
+      {
+        visual: "🥡",
+        name: "吃完洋芋片的零食包裝袋",
+        desc: "裡面有餅乾碎屑與油漬的鋁箔塑膠袋。",
+        answer: "general",
+        summaryTitle: "✅ 答對了！重點摘要：複合材質零食袋屬一般垃圾",
+        summaryText: "零食包裝袋由塑膠與鋁箔貼合而成，加上內層有油漬調味粉，難以拆解回收，應丟入「一般垃圾」。",
+        wrongPrinciple: "❌ 選錯桶子囉！分類原則提醒：零食袋屬於複合材質且內有油漬，不能丟資源回收或廚餘，請重新選擇！"
+      },
+      {
+        visual: "🧻",
+        name: "擦過桌子和鼻涕的衛生紙",
+        desc: "日常生活中用過的紙張類衛生用品。",
+        answer: "general",
+        summaryTitle: "✅ 答對了！重點摘要：用過的衛生紙不回收",
+        summaryText: "衛生紙纖維短、遇水即溶，且使用後帶有髒污與細菌，不能放進紙類回收，要丟「一般垃圾」！",
+        wrongPrinciple: "❌ 注意陷阱！分類原則提醒：衛生紙和紙箱不同，遇水會爛掉且有衛生疑慮，不能放進資源回收喔！"
+      }
+    ];
+
+    let qIndex = 0;
+    let currentSolved = false;
+
+    function playSound(isCorrect) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        if (isCorrect) {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.18, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
+        } else {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(230, ctx.currentTime);
+          osc.frequency.setValueAtTime(185, ctx.currentTime + 0.15);
+          gain.gain.setValueAtTime(0.18, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.3);
+        }
+      } catch (e) {}
+    }
+
+    function renderQuestion() {
+      currentSolved = false;
+      const q = quizData[qIndex];
+      document.getElementById("quiz-counter").textContent = `第 ${qIndex + 1} 題 / 共 ${quizData.length} 題`;
+      document.getElementById("progress-fill").style.width = `${(qIndex / quizData.length) * 100}%`;
+      document.getElementById("q-emoji").innerHTML = q.visual;
+      document.getElementById("q-name").textContent = q.name;
+      document.getElementById("q-desc").textContent = q.desc;
+
+      ["general", "recycle", "food"].forEach(type => {
+        const btn = document.getElementById(`btn-${type}`);
+        btn.classList.remove("wrong-highlight", "correct-highlight");
+      });
+
+      const panel = document.getElementById("feedback-panel");
+      panel.className = "feedback-panel";
+      panel.innerHTML = "";
+      document.getElementById("next-q-btn").style.display = "none";
+    }
+
+    function submitAnswer(choice) {
+      if (currentSolved) return;
+      const q = quizData[qIndex];
+      const panel = document.getElementById("feedback-panel");
+      const clickedBtn = document.getElementById(`btn-${choice}`);
+
+      if (choice === q.answer) {
+        currentSolved = true;
+        playSound(true);
+        clickedBtn.classList.add("correct-highlight");
+        panel.className = "feedback-panel correct";
+        panel.innerHTML = `<span class="summary-title">${q.summaryTitle}</span>${q.summaryText}`;
+        document.getElementById("progress-fill").style.width = `${((qIndex + 1) / quizData.length) * 100}%`;
+
+        const nextBtn = document.getElementById("next-q-btn");
+        nextBtn.textContent = qIndex === quizData.length - 1 ? "完成檢核，領取成果 🏅" : "下一題 ➡️";
+        nextBtn.style.display = "block";
+      } else {
+        playSound(false);
+        clickedBtn.classList.add("wrong-highlight");
+        panel.className = "feedback-panel wrong";
+        panel.innerHTML = `<span class="summary-title">💡 分類原則提示</span>${q.wrongPrinciple}`;
+      }
+    }
+
+    function nextQuestion() {
+      if (qIndex < quizData.length - 1) {
+        qIndex++;
+        renderQuestion();
+      } else {
+        document.getElementById("stage-quiz").style.display = "none";
+        document.getElementById("stage-complete").style.display = "block";
+        document.getElementById("pill-d").classList.remove("active");
+        document.getElementById("pill-d").classList.add("done");
+        document.getElementById("pill-d").textContent = "✓ 步驟 2：觀念隨堂檢核";
+      }
+    }
+
+    function resetAll() {
+      qIndex = 0;
+      viewedCards.fill(false);
+      document.querySelectorAll(".observe-card").forEach(c => c.classList.remove("checked"));
+      const toQuizBtn = document.getElementById("to-quiz-btn");
+      toQuizBtn.disabled = true;
+      toQuizBtn.textContent = "請先點開全部 4 張圖卡（0/4）";
+
+      document.getElementById("pill-c").className = "step-pill active";
+      document.getElementById("pill-c").textContent = "步驟 1：看圖對照重點";
+      document.getElementById("pill-d").className = "step-pill";
+      document.getElementById("pill-d").textContent = "步驟 2：觀念隨堂檢核";
+
+      document.getElementById("stage-complete").style.display = "none";
+      document.getElementById("stage-observe").style.display = "block";
+    }
+  </script>
+</body>
+</html>
